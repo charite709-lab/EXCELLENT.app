@@ -1,0 +1,146 @@
+// Prisma schema for Quiz domain modeling
+// Provider: SQLite (file-based) for local development
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  SHORT_ANSWER
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+
+  quizzes   Quiz[]
+  attempts  Attempt[]
+}
+
+model Topic {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+
+  documents   Document[]
+  quizzes     Quiz[]
+}
+
+model Document {
+  id       String  @id @default(cuid())
+  title    String
+  content  String?
+
+  topic    Topic?  @relation(fields: [topicId], references: [id])
+  topicId  String?
+
+  quizzes  Quiz[]
+}
+
+model Quiz {
+  id          String      @id @default(cuid())
+  title       String
+  description String?
+  status      QuizStatus  @default(DRAFT)
+
+  owner    User   @relation(fields: [ownerId], references: [id])
+  ownerId  String
+
+  topic       Topic?    @relation(fields: [topicId], references: [id])
+  topicId     String?
+  document    Document? @relation(fields: [documentId], references: [id])
+  documentId  String?
+
+  questions   Question[]
+  attempts    Attempt[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId, status], name: "Quiz_owner_status_idx")
+  @@index([topicId], name: "Quiz_topic_idx")
+  @@index([documentId], name: "Quiz_document_idx")
+}
+
+model Question {
+  id            String        @id @default(cuid())
+  quiz          Quiz          @relation(fields: [quizId], references: [id])
+  quizId        String
+  type          QuestionType
+  text          String
+  explanation   Json?
+  order         Int
+
+  // For non-MCQ question types
+  correctAnswerText String?
+  correctBoolean    Boolean?
+
+  choices       Choice[]
+  attempts      AttemptAnswer[]
+
+  createdAt     DateTime @default(now())
+
+  @@index([quizId, order], name: "Question_quiz_order_idx")
+}
+
+model Choice {
+  id          String   @id @default(cuid())
+  question    Question @relation(fields: [questionId], references: [id])
+  questionId  String
+  text        String
+  isCorrect   Boolean  @default(false)
+  explanation Json?
+  order       Int?
+
+  @@index([questionId], name: "Choice_question_idx")
+}
+
+model Attempt {
+  id          String   @id @default(cuid())
+  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  quizId      String
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  score       Float?
+
+  answers     AttemptAnswer[]
+
+  @@index([userId, quizId, startedAt], name: "Attempt_user_quiz_started_idx")
+}
+
+model AttemptAnswer {
+  id              String    @id @default(cuid())
+  attempt         Attempt   @relation(fields: [attemptId], references: [id])
+  attemptId       String
+
+  question        Question  @relation(fields: [questionId], references: [id])
+  questionId      String
+
+  selectedChoice  Choice?   @relation(fields: [selectedChoiceId], references: [id])
+  selectedChoiceId String?
+
+  answerText      String?
+  answerBoolean   Boolean?
+  isCorrect       Boolean?
+  feedback        Json?
+
+  @@index([attemptId], name: "AttemptAnswer_attempt_idx")
+  @@index([questionId], name: "AttemptAnswer_question_idx")
+}
