@@ -1,0 +1,1 @@
+-- Prisma migration placeholder. Generate real SQL via `pnpm prisma:migrate`.
