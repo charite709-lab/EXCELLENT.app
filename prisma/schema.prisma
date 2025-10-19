@@ -1,0 +1,102 @@
+// Prisma schema for users, profiles, conversations, participants, and messages
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String                    @id @default(cuid())
+  email          String                    @unique
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  profile        Profile?
+  messages       Message[]                 @relation("UserMessages")
+  participants   ConversationParticipant[]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @unique
+  name      String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Conversation {
+  id               String   @id @default(cuid())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  deletedAt        DateTime?
+  isDeleted        Boolean  @default(false)
+  title            String?
+  titleGenerated   Boolean  @default(false)
+  titleUpdatedAt   DateTime?
+  isGroup          Boolean  @default(false)
+  lastMessageAt    DateTime?
+
+  messages     Message[]
+  participants ConversationParticipant[]
+
+  @@index([lastMessageAt, createdAt])
+  @@index([isDeleted, deletedAt])
+}
+
+model ConversationParticipant {
+  id             String           @id @default(cuid())
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+  role           ParticipantRole  @default(MEMBER)
+  joinedAt       DateTime         @default(now())
+  leftAt         DateTime?
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+enum ParticipantRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model Message {
+  id                  String        @id @default(cuid())
+  conversation        Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId      String
+  sender              User?         @relation("UserMessages", fields: [senderId], references: [id], onDelete: SetNull)
+  senderId            String?
+  role                MessageRole
+  type                MessageType   @default(TEXT)
+  content             Json
+  metadata            Json?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+  isDeleted           Boolean       @default(false)
+  indexInConversation Int?
+
+  @@index([conversationId, createdAt])
+  @@index([isDeleted, deletedAt])
+}
+
+enum MessageRole {
+  system
+  user
+  assistant
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  EVENT
+}
