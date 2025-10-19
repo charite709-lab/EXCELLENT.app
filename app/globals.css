@@ -1,0 +1,38 @@
+html, body { height: 100%; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: #0b0d13; color: #e5e7eb; }
+* { box-sizing: border-box; }
+a { color: #60a5fa; text-decoration: none; }
+
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 280px; background: #111827; border-right: 1px solid #1f2937; padding: 16px; }
+.content { flex: 1; display: flex; flex-direction: column; }
+.header { height: 56px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #1f2937; background: #0f172a; }
+.main { flex: 1; display: flex; }
+
+.chat-container { display: flex; width: 100%; height: calc(100vh - 56px); }
+.chat-list { width: 300px; border-right: 1px solid #1f2937; background: #0f172a; overflow-y: auto; }
+.chat-thread { flex: 1; display: flex; flex-direction: column; }
+.messages { flex: 1; padding: 16px; overflow-y: auto; }
+.composer { border-top: 1px solid #1f2937; padding: 8px 12px; background: #0f172a; }
+
+.item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #1f2937; }
+.item:hover { background: #111827; }
+.item.active { background: #1f2937; }
+.title { font-weight: 600; color: #f3f4f6; }
+.subtitle { color: #9ca3af; font-size: 12px; }
+
+.bubble { max-width: 75%; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; white-space: pre-wrap; }
+.bubble.user { margin-left: auto; background: #2563eb; color: white; }
+.bubble.assistant { margin-right: auto; background: #111827; color: #e5e7eb; border: 1px solid #1f2937; }
+.typing { color: #9ca3af; font-style: italic; margin: 8px 0; }
+
+.btn { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.btn.primary { background: #2563eb; border-color: #2563eb; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+input, textarea { background: #0b1220; color: #e5e7eb; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; width: 100%; }
+textarea { resize: vertical; min-height: 48px; }
+
+.markdown p { margin: 0 0 8px 0; }
+.markdown code { background: #111827; padding: 2px 4px; border-radius: 4px; }
+.markdown pre { background: #111827; padding: 8px; border-radius: 6px; overflow: auto; }
