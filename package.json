@@ -1,0 +1,23 @@
+{
+  "name": "developer-experience-docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Clean developer experience scaffold with docs, Prisma schema, and workflows.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node scripts/test.mjs",
+    "build": "node scripts/build.mjs",
+    "e2e": "node scripts/e2e-smoke.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:seed": "node scripts/db-seed.mjs"
+  },
+  "prisma": {
+    "seed": "node --loader tsx prisma/seed.ts || node --loader ts-node/esm prisma/seed.ts || node prisma/seed.js"
+  }
+}
