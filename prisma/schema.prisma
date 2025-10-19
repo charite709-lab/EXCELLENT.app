@@ -1,0 +1,97 @@
+// Prisma schema for gamification points ledger and weekly leaderboard
+// SQLite datasource for simplicity
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile        Profile?
+  conversations  Conversation[]
+  summaries      Summary[]
+  quizAttempts   QuizAttempt[]
+  pointsLedger   PointsLedger[]
+  weeklyRanks    WeeklyLeaderboard[]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  handle    String?  @unique
+  avatarUrl String?
+  bio       String?
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String?
+  createdAt DateTime @default(now())
+}
+
+model Summary {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  content        String
+  createdAt      DateTime @default(now())
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  score     Int
+  maxScore  Int
+  createdAt DateTime @default(now())
+}
+
+enum PointsSource {
+  QA_REPLY
+  SUMMARY
+  QUIZ
+  ADMIN_ADJUSTMENT
+}
+
+model PointsLedger {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  source    PointsSource
+  relatedId String?
+  points    Int
+  reason    String?
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@unique([userId, source, relatedId])
+}
+
+model WeeklyLeaderboard {
+  id         String   @id @default(cuid())
+  weekStart  DateTime
+  weekEnd    DateTime
+  snapshotAt DateTime @default(now())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  totalPoints Int
+  rank       Int?
+
+  @@unique([userId, weekStart])
+  @@index([weekStart, weekEnd])
+}

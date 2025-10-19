@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/lib/*": ["lib/*"],
+      "@/app/*": ["app/*"],
+      "@/tests/*": ["tests/*"]
+    },
+    "outDir": "dist",
+    "types": ["vitest/globals", "node"],
+    "lib": ["ES2020", "DOM"]
+  },
+  "include": ["lib", "prisma", "app", "tests", "docs"],
+  "exclude": ["node_modules", "dist"]
+}
