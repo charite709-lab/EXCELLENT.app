@@ -1,0 +1,10 @@
+# Node
+node_modules/
+.env
+.DS_Store
+.tmp/
+dist/
+coverage/
+.vercel/
+.next/
+playwright-report/
